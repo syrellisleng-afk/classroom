@@ -1,0 +1,667 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClassRoom Dashboard</title>
+<link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<!-- Google Identity Services -->
+<script src="https://accounts.google.com/gsi/client" async defer></script>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--bg:#0A0A0A;--s1:#111111;--s2:#1A1A1A;--s3:#222222;--acc:#00FF88;--danger:#FF4444;--warn:#FFB800;--info:#7C7CFF;--blue:#00BFFF;--tx:#FFFFFF;--mu:#888888;--bd:#2A2A2A;--bd2:#333333;}
+body{background:#000;font-family:'Prompt',system-ui,sans-serif;color:var(--tx);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:20px;}
+.app{background:var(--bg);border-radius:16px;border:1px solid var(--bd2);overflow:hidden;display:grid;grid-template-rows:56px 1fr;height:90vh;width:100%;max-width:1200px;box-shadow:0 20px 40px rgba(0,0,0,0.5);position:relative;}
+
+/* Login UI */
+#login-overlay{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--bg);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;}
+.login-box{background:var(--s1);border:1px solid var(--bd2);border-radius:16px;padding:32px;width:360px;text-align:center;}
+.login-logo{font-size:24px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;margin-bottom:8px;}
+.login-sub{font-size:13px;color:var(--mu);margin-bottom:24px;}
+.login-input{background:var(--s2);border:1px solid var(--bd2);color:var(--tx);padding:12px;width:100%;border-radius:8px;margin-bottom:16px;outline:none;font-family:'Prompt';text-align:center;}
+.login-btn{background:var(--tx);color:var(--bg);border:none;padding:12px;width:100%;border-radius:8px;cursor:pointer;font-weight:600;font-family:'Prompt';display:flex;align-items:center;justify-content:center;gap:8px;transition:0.2s;}
+.login-btn:hover{opacity:0.9;}
+
+.topbar{background:var(--s1);border-bottom:1px solid var(--bd2);display:flex;align-items:center;gap:12px;padding:0 16px;}
+.logo{font-size:15px;font-weight:700;display:flex;align-items:center;gap:6px;flex-shrink:0;}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--acc);}
+.breadcrumb{display:flex;align-items:center;gap:6px;font-size:13px;flex:1;overflow:hidden;}
+.bc-item{color:var(--mu);white-space:nowrap;cursor:pointer;}
+.bc-item:hover{color:var(--tx);}
+.bc-sep{color:var(--bd2);font-size:16px;}
+.bc-active{color:var(--tx);font-weight:600;}
+.top-tabs{display:flex;gap:2px;margin-left:auto;flex-shrink:0;}
+.ttab{background:none;border:1px solid transparent;color:var(--mu);padding:5px 12px;border-radius:7px;font-size:12px;cursor:pointer;font-weight:500;}
+.ttab:hover{color:var(--tx);background:var(--s2);}
+.ttab.active{border-color:var(--acc);color:var(--acc);background:rgba(0,255,136,0.06);}
+
+.body{display:grid;grid-template-columns:200px 1fr;height:100%;overflow:hidden;}
+.sidebar{background:var(--s1);border-right:1px solid var(--bd2);overflow-y:auto;padding:12px 8px;}
+.sidebar::-webkit-scrollbar{width:4px;}
+.sidebar::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px;}
+.sb-section{margin-bottom:16px;}
+.sb-label{font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:0.8px;padding:0 8px;margin-bottom:6px;}
+.sb-item{display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:8px;cursor:pointer;font-size:13px;transition:background 0.1s;color:var(--mu);border:1px solid transparent;}
+.sb-item:hover{background:var(--s2);color:var(--tx);}
+.sb-item.active{background:rgba(0,255,136,0.08);color:var(--acc);border-color:rgba(0,255,136,0.2);}
+.sb-icon{font-size:14px;flex-shrink:0;}
+.sb-badge{margin-left:auto;font-size:10px;background:var(--s3);border-radius:10px;padding:1px 6px;color:var(--mu);}
+.sb-badge.red{background:rgba(255,68,68,0.15);color:var(--danger);}
+
+.main{overflow-y:auto;padding:16px;}
+.main::-webkit-scrollbar{width:4px;}
+.main::-webkit-scrollbar-thumb{background:var(--bd2);border-radius:2px;}
+
+.page{display:none;}
+.page.active{display:block;}
+
+.hero{background:var(--s1);border:1px solid var(--bd2);border-radius:12px;padding:16px;margin-bottom:14px;display:flex;align-items:center;gap:16px;}
+.hero-color{width:48px;height:48px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;}
+.hero-title{font-size:16px;font-weight:700;}
+.hero-sub{font-size:12px;color:var(--mu);margin-top:2px;}
+.hero-right{margin-left:auto;text-align:right;}
+.hero-score{font-size:24px;font-weight:700;font-family:monospace;}
+.hero-slabel{font-size:11px;color:var(--mu);}
+
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.scard{background:var(--s1);border:1px solid var(--bd2);border-radius:10px;padding:12px;}
+.slabel{font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:4px;}
+.sval{font-size:22px;font-weight:700;font-family:monospace;}
+
+.sec-label{font-size:10px;color:var(--mu);text-transform:uppercase;letter-spacing:0.7px;margin-bottom:8px;margin-top:4px;}
+.card{background:var(--s1);border:1px solid var(--bd2);border-radius:10px;margin-bottom:10px;}
+.card-pad{padding:12px 14px;}
+
+.wr{display:flex;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--bd);}
+.wr:last-child{border-bottom:none;}
+.wi{width:32px;height:32px;border-radius:7px;background:var(--s2);display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:15px;}
+.winfo{flex:1;min-width:0;}
+.wname{font-size:13px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.wdue{font-size:11px;color:var(--mu);}
+.brow{display:flex;align-items:center;gap:6px;margin-top:4px;}
+.bwrap{background:var(--s2);border-radius:3px;height:5px;flex:1;overflow:hidden;}
+.bfill{height:100%;border-radius:3px;}
+.bpct{font-size:10px;font-family:monospace;color:var(--mu);min-width:26px;text-align:right;}
+.wsc{font-family:monospace;font-size:16px;font-weight:700;}
+.wmax{font-size:10px;color:var(--mu);}
+.wrt{display:flex;flex-direction:column;align-items:flex-end;gap:3px;}
+.badge{font-size:10px;font-weight:600;letter-spacing:0.4px;padding:2px 7px;border-radius:20px;text-transform:uppercase;}
+.bd-ok{background:rgba(0,255,136,0.1);color:var(--acc);border:1px solid rgba(0,255,136,0.25);}
+.bd-late{background:rgba(255,68,68,0.1);color:var(--danger);border:1px solid rgba(255,68,68,0.25);}
+.bd-pend{background:rgba(255,184,0,0.1);color:var(--warn);border:1px solid rgba(255,184,0,0.25);}
+.bd-miss{background:rgba(136,136,136,0.1);color:var(--mu);border:1px solid rgba(136,136,136,0.25);}
+
+.room-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px;}
+.room-card{background:var(--s1);border:1px solid var(--bd2);border-radius:10px;padding:14px;cursor:pointer;transition:border-color 0.15s;}
+.room-card:hover{border-color:var(--acc);}
+.room-icon{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:18px;margin-bottom:10px;}
+.room-name{font-size:14px;font-weight:700;margin-bottom:2px;}
+.room-sub{font-size:11px;color:var(--mu);}
+.room-stats{display:flex;gap:8px;margin-top:10px;}
+.room-stat{font-size:11px;color:var(--mu);display:flex;align-items:center;gap:3px;}
+.room-score{font-size:20px;font-weight:700;font-family:monospace;margin-top:6px;}
+
+.subject-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;}
+.subj-card{background:var(--s1);border:1px solid var(--bd2);border-radius:10px;padding:14px;cursor:pointer;transition:border-color 0.15s;}
+.subj-card:hover{border-color:rgba(255,255,255,0.2);}
+.subj-icon{width:36px;height:36px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:10px;}
+.subj-name{font-size:13px;font-weight:600;margin-bottom:2px;}
+.subj-sub{font-size:11px;color:var(--mu);}
+.subj-bar-wrap{background:var(--s2);height:4px;border-radius:2px;margin-top:8px;overflow:hidden;}
+.subj-bar{height:100%;border-radius:2px;}
+.subj-footer{display:flex;justify-content:space-between;margin-top:6px;}
+.subj-pct{font-size:11px;font-family:monospace;font-weight:700;}
+.subj-due{font-size:10px;color:var(--mu);}
+
+.stu-list-row{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:8px;cursor:pointer;transition:background 0.1s;margin-bottom:2px;}
+.stu-list-row:hover{background:var(--s2);}
+.stu-list-row.sel{background:rgba(0,255,136,0.06);border:1px solid rgba(0,255,136,0.18);}
+.av{width:32px;height:32px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex-shrink:0;}
+.stu-name-t{font-size:13px;font-weight:500;flex:1;}
+.stu-sc{font-family:monospace;font-size:13px;font-weight:700;}
+
+.admin-grid{display:grid;grid-template-columns:200px 1fr;gap:10px;}
+.admin-panel{background:var(--s1);border:1px solid var(--bd2);border-radius:10px;min-height:300px;}
+.panel-empty{display:flex;align-items:center;justify-content:center;height:100%;min-height:300px;color:var(--mu);font-size:12px;flex-direction:column;gap:8px;}
+.asr{display:flex;align-items:center;gap:8px;padding:9px 14px;border-bottom:1px solid var(--bd);}
+.asr:last-child{border-bottom:none;}
+.asr-name{font-size:12px;flex:1;}
+.asr-sc{background:var(--s2);border-radius:5px;padding:2px 8px;font-family:monospace;font-size:12px;font-weight:700;min-width:48px;text-align:center;}
+.search-i{background:var(--s2);border:1px solid var(--bd2);border-radius:8px;padding:7px 10px;color:var(--tx);font-size:12px;width:100%;outline:none;margin-bottom:8px;}
+.search-i:focus{border-color:rgba(0,255,136,0.4);}
+.search-i::placeholder{color:var(--mu);}
+.pill-row{display:flex;background:var(--s2);border-radius:7px;padding:3px;gap:2px;margin-bottom:12px;display:inline-flex;}
+.pill{background:none;border:none;color:var(--mu);padding:4px 12px;border-radius:5px;font-size:11px;cursor:pointer;font-weight:500;}
+.pill.active{background:var(--s3);color:var(--tx);}
+.tag{display:inline-flex;align-items:center;gap:3px;background:var(--s2);border:1px solid var(--bd2);border-radius:5px;padding:2px 7px;font-size:10px;color:var(--mu);}
+
+.subj-tab-row{display:flex;gap:6px;margin-bottom:12px;flex-wrap:wrap;}
+.stab{background:var(--s2);border:1px solid var(--bd2);border-radius:7px;padding:5px 12px;font-size:11px;cursor:pointer;color:var(--mu);font-weight:500;}
+.stab:hover{color:var(--tx);}
+.stab.active{border-color:var(--acc);color:var(--acc);background:rgba(0,255,136,0.06);}
+
+/* Admin mode controls */
+.teacher-only{display:none;}
+.role-teacher .teacher-only{display:flex;}
+.role-teacher .student-only{display:none;}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Sarabun:wght@400;500;700;800&display=swap" rel="stylesheet"><style id="reference-design">
+*{border-radius:0!important}
+:focus-visible{outline:4px solid #4cc9f0!important;outline-offset:2px}
+::-webkit-scrollbar{width:12px;height:12px}::-webkit-scrollbar-thumb{background:#1b1b3a;border:2px solid #ffd23f}::-webkit-scrollbar-track{background:#fff3c4}
+
+:root{--chk:#33367f;--bg:#1b1b3a;--s1:#232352;--s2:#2b2d6e;--s3:#33367f;--acc:#3ddc84;--danger:#ff5c5c;--warn:#ffd23f;--info:#9ea0ff;--blue:#4cc9f0;--tx:#fff8e1;--mu:#b6b8ec;--bd:#4a4d9a;--bd2:#7a7de0}
+body{font-family:Sarabun,Prompt,system-ui,sans-serif;font-size:16px;background-color:#1b1b3a!important;background-image:linear-gradient(45deg,var(--chk) 25%,transparent 25%,transparent 75%,var(--chk) 75%),linear-gradient(45deg,var(--chk) 25%,transparent 25%,transparent 75%,var(--chk) 75%)!important;background-size:32px 32px!important;background-position:0 0,16px 16px!important}
+.app{border:4px solid #ffd23f;box-shadow:8px 8px 0 #0c0c22}
+.login-box,.card,.room-card,.subj-card,.scard,.admin-panel,.hero,.panel-empty,.stu-list-row{border:3px solid var(--bd2)!important;box-shadow:4px 4px 0 #0c0c22}
+.room-card:hover,.subj-card:hover{background:var(--s3);border-color:#ffd23f!important}
+.topbar{border-bottom:4px solid #ffd23f}
+.logo,.login-logo{font-family:"Press Start 2P",Sarabun,monospace!important;font-size:13px;line-height:1.6;color:#ffd23f}
+.dot{background:#3ddc84;width:10px;height:10px}
+.ttab,.pill,.stab,.login-btn,.sb-item{border:3px solid var(--bd2)!important;min-height:42px;font-weight:700;font-size:14px;color:var(--tx);background:var(--s2);cursor:pointer;box-shadow:0 4px 0 #0c0c22}
+.ttab:hover,.pill:hover,.stab:hover,.sb-item:hover{background:var(--s3);color:#fff}
+.ttab:active,.pill:active,.stab:active,.login-btn:active{transform:translateY(4px);box-shadow:none}
+.ttab.active,.pill.active,.stab.active,.sb-item.active{background:#ffd23f!important;color:#1b1b3a!important;border-color:#1b1b3a!important}
+.login-btn{background:#3ddc84;color:#1b1b3a;min-height:48px;font-size:16px;opacity:1}
+.login-input,input,select,textarea{border:3px solid var(--bd2)!important;min-height:44px;font-size:16px;background:var(--s1);color:var(--tx)}
+.bwrap,.bfill,.subj-bar-wrap{border:2px solid var(--bd2)}
+.tag,.badge,.sb-badge{border:2px solid var(--bd2)}
+</style></head>
+<body class="role-student">
+
+<div class="app">
+  <!-- Login Overlay -->
+  <div id="login-overlay">
+    <div class="login-box">
+      <div class="login-logo"><div class="dot" style="width:12px;height:12px;"></div>ClassRoom</div>
+      <div class="login-sub">เข้าสู่ระบบด้วยบัญชีโรงเรียน (Google)</div>
+      
+      <!-- Google Sign-In Button -->
+      <!-- ⚠️ เปลี่ยน YOUR_GOOGLE_CLIENT_ID ตรง data-client_id ให้เป็น Client ID ของคุณ -->
+      <div style="display:flex; justify-content:center; margin-bottom: 20px;">
+        <div id="g_id_onload"
+           data-client_id="YOUR_GOOGLE_CLIENT_ID.apps.googleusercontent.com"
+           data-callback="handleCredentialResponse"
+           data-auto_prompt="false">
+        </div>
+        <div class="g_id_signin"
+           data-type="standard"
+           data-size="large"
+           data-theme="outline"
+           data-text="sign_in_with"
+           data-shape="rectangular"
+           data-logo_alignment="left">
+        </div>
+      </div>
+
+      <div style="font-size:12px; color:var(--mu); margin-bottom:10px;">หรือทดสอบแบบไม่ต้องผูกบัญชี (Mock Login):</div>
+      <input type="email" id="login-email" class="login-input" placeholder="student@school.com หรือ teacher@..." value="student@school.com">
+      <button class="login-btn" onclick="handleMockLogin()"><i class="ti ti-login"></i> จำลองการเข้าสู่ระบบ</button>
+      
+      <div style="font-size:11px;color:var(--mu);margin-top:20px;text-align:left;">
+        💡 <b>คำแนะนำ:</b><br>
+        - หากใช้ Google Login ต้องแก้ไข <code>data-client_id</code> ก่อน<br>
+        - หรือกด "จำลองการเข้าสู่ระบบ" เพื่อทดสอบ UI ได้เลย
+      </div>
+    </div>
+  </div>
+
+  <div class="topbar">
+    <div class="logo"><div class="dot"></div>ClassRoom</div>
+    <div class="breadcrumb" id="breadcrumb">
+      <span class="bc-item bc-active">หน้าหลัก</span>
+    </div>
+    <div class="top-tabs">
+      <div style="font-size:12px;color:var(--mu);display:flex;align-items:center;gap:6px;">
+        <i class="ti ti-user-circle"></i> <span id="user-display-name">...</span>
+        <button onclick="logout()" style="background:none;border:none;color:var(--danger);cursor:pointer;margin-left:8px;"><i class="ti ti-logout"></i></button>
+      </div>
+    </div>
+  </div>
+  <div class="body">
+    <div class="sidebar" id="sidebar">
+      <div class="sb-section" id="sb-rooms-container">
+        <!-- Rendered dynamically -->
+      </div>
+      <div class="sb-section" id="sb-subjects"></div>
+    </div>
+
+    <div class="main">
+      <div id="pg-home" class="page active">
+        <div style="font-size:17px;font-weight:700;margin-bottom:4px;" id="home-greeting">สวัสดี 👋</div>
+        <div style="font-size:12px;color:var(--mu);margin-bottom:14px;" id="home-subgreeting">ภาคเรียนที่ 1/2567</div>
+        <div class="g3">
+          <div class="scard"><div class="slabel">ห้องเรียนที่รับผิดชอบ</div><div class="sval" style="color:var(--acc);" id="home-room-count">0</div><div style="font-size:10px;color:var(--mu);margin-top:2px;">ห้อง</div></div>
+          <div class="scard"><div class="slabel">วิชาทั้งหมด</div><div class="sval" style="color:var(--info);" id="home-subj-count">0</div><div style="font-size:10px;color:var(--mu);margin-top:2px;">วิชา</div></div>
+          <div class="scard student-only"><div class="slabel">งานค้างส่ง</div><div class="sval" style="color:var(--danger);">3</div><div style="font-size:10px;color:var(--mu);margin-top:2px;">ชิ้น</div></div>
+        </div>
+        <div class="sec-label">ห้องเรียนของฉัน</div>
+        <div class="room-grid" id="home-room-grid">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+
+      <div id="pg-room" class="page">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
+          <div>
+            <div style="font-size:17px;font-weight:700;" id="room-title">...</div>
+            <div style="font-size:12px;color:var(--mu);" id="room-sub">...</div>
+          </div>
+        </div>
+        <div class="sec-label">เลือกวิชา</div>
+        <div class="subject-grid" id="subject-grid"></div>
+      </div>
+
+      <div id="pg-subject-student" class="page">
+        <div class="hero" id="subj-hero"></div>
+        <div style="display:inline-flex;" class="pill-row">
+          <button class="pill active" onclick="showStuTab('works',this)">งาน</button>
+          <button class="pill" onclick="showStuTab('overview',this)">ภาพรวม</button>
+        </div>
+        <div id="stu-works">
+          <div class="sec-label">งานทั้งหมด</div>
+          <div class="card" id="works-list"></div>
+        </div>
+        <div id="stu-overview" style="display:none;">
+          <div class="g2">
+            <div class="scard"><div class="slabel">สถานะการเรียน</div><div class="sval" style="color:var(--acc);" id="ov-status">ปกติ</div></div>
+            <div class="scard"><div class="slabel">ส่งงานแล้ว</div><div class="sval" style="color:var(--info);" id="ov-submits">0/0</div></div>
+          </div>
+          <div class="scard" style="margin-bottom:10px;">
+            <div class="slabel" style="margin-bottom:8px;">ความคืบหน้าการส่งงาน</div>
+            <div id="ov-bars"></div>
+          </div>
+        </div>
+      </div>
+
+      <div id="pg-subject-teacher" class="page">
+        <div class="hero" id="subj-hero-t"></div>
+        
+        <div style="margin-bottom:14px;background:var(--s2);padding:10px 14px;border-radius:8px;display:flex;align-items:center;justify-content:space-between;">
+          <div style="font-size:12px;color:var(--mu);"><i class="ti ti-eye"></i> การแสดงผลให้นักเรียนเห็น:</div>
+          <select id="teacher-display-mode" onchange="changeDisplayMode(this.value)" style="background:var(--s1);color:var(--tx);border:1px solid var(--bd2);padding:4px 8px;border-radius:6px;font-family:'Prompt';outline:none;font-size:12px;">
+            <option value="SHOW_SCORE">แสดงคะแนนดิบ (Show Score)</option>
+            <option value="PASS_FAIL">แสดงผ่าน/ไม่ผ่าน (Pass / Fail)</option>
+            <option value="HIDE">ซ่อนคะแนน (Hide Score)</option>
+          </select>
+        </div>
+
+        <div class="g3" id="teacher-stats"></div>
+        <div class="subj-tab-row" id="assign-tabs"></div>
+        <div class="admin-grid">
+          <div>
+            <input class="search-i" placeholder="🔍 ค้นหาชื่อนักเรียน..." oninput="filterStu(this.value)">
+            <div id="stu-list-t"></div>
+          </div>
+          <div class="admin-panel" id="stu-detail-panel">
+            <div class="panel-empty"><i class="ti ti-user-search" aria-hidden="true" style="font-size:28px;"></i><span>เลือกนักเรียน</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// Mock Database (ที่จำลองผลลัพธ์ที่ได้จาก Google Apps Script)
+const mockData = {
+  rooms: {
+    r1: {name:'ม.4/1',color:'#00FF88',students:35,icon:'ti-school',
+      subjects:{
+        s1:{name:'คณิตศาสตร์',icon:'ti-math',color:'#00FF88',avg:87.5, displayMode:'SHOW_SCORE',
+          works:[
+            {name:'แบบทดสอบ บทที่ 1',max:20,score:18,status:'done',due:'10 มิ.ย.'},
+            {name:'แบบฝึกหัด 2.1',max:10,score:9,status:'done',due:'15 มิ.ย.'},
+            {name:'สอบกลางภาค',max:50,score:40,status:'done',due:'30 พ.ค.'},
+            {name:'โปรเจกต์กลุ่ม',max:20,score:null,status:'pending',due:'25 มิ.ย.'},
+          ]},
+        s2:{name:'วิทยาศาสตร์',icon:'ti-flask',color:'#7C7CFF',avg:82, displayMode:'PASS_FAIL',
+          works:[
+            {name:'รายงานการทดลอง',max:20,score:17,status:'done',due:'12 มิ.ย.'},
+            {name:'สอบปฏิบัติ',max:30,score:25,status:'done',due:'20 มิ.ย.'},
+            {name:'ใบงานสรุป',max:15,score:null,status:'late',due:'22 มิ.ย.'},
+          ]},
+        s3:{name:'ภาษาไทย',icon:'ti-book',color:'#FFB800',avg:91, displayMode:'HIDE',
+          works:[
+            {name:'เรียงความ',max:25,score:23,status:'done',due:'8 มิ.ย.'},
+            {name:'สรุปวรรณคดี',max:20,score:18,status:'done',due:'14 มิ.ย.'},
+          ]}
+      },
+      teacherStudents:[
+        {id:1,name:'ณัฐวุฒิ มีสุข',av:'ณ',color:'#00FF88',scores:{s1:87.5,s2:82,s3:91}},
+        {id:2,name:'ปิยะพร สว่างใจ',av:'ป',color:'#7C7CFF',scores:{s1:92,s2:90,s3:95}},
+        {id:3,name:'ธนัชชา รักเรียน',av:'ธ',color:'#FFB800',scores:{s1:71,s2:68,s3:75}},
+      ]
+    }
+  }
+};
+
+let currentUser = null;
+let currentRole = 'student'; 
+let curRoom = null, curSubj = null, selStu = null;
+let allStudents = [];
+
+const bmap={done:{cls:'bd-ok',txt:'ส่งแล้ว'},late:{cls:'bd-late',txt:'เกินกำหนด'},pending:{cls:'bd-pend',txt:'รอประเมิน'},miss:{cls:'bd-miss',txt:'ขาดส่ง'}};
+const icmap={done:'ti-circle-check',late:'ti-alert-circle',pending:'ti-clock',miss:'ti-x'};
+const iccol={done:'var(--acc)',late:'var(--danger)',pending:'var(--warn)',miss:'var(--mu)'};
+
+// === Real Google Login Setup ===
+function handleCredentialResponse(response) {
+  // ถอดรหัส JWT Token ที่ได้จาก Google
+  const responsePayload = decodeJwtResponse(response.credential);
+  
+  const userEmail = responsePayload.email;
+  const userName = responsePayload.name;
+  
+  processLogin(userEmail, userName);
+}
+
+function decodeJwtResponse(token) {
+  let base64Url = token.split('.')[1];
+  let base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
+  let jsonPayload = decodeURIComponent(atob(base64).split('').map(function(c) {
+      return '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2);
+  }).join(''));
+  return JSON.parse(jsonPayload);
+}
+
+// === Mock Login (สำหรับทดสอบ) ===
+function handleMockLogin() {
+  const email = document.getElementById('login-email').value;
+  if(!email) return;
+  processLogin(email, email.includes('student') ? 'ณัฐวุฒิ มีสุข' : 'คุณครู');
+}
+
+// === Process Authentication ===
+function processLogin(email, name) {
+  // ในระบบจริง ขั้นตอนนี้จะส่ง email ไปตรวจสอบกับ API (Google Apps Script)
+  // แต่สำหรับการจำลอง เราจะดูจากชื่อ Email หรือ Role
+  
+  setTimeout(() => {
+    // สมมติว่าถ้าไม่ใช่อีเมลครู ให้เป็นนักเรียนหมด (ในของจริงเช็คจาก Database)
+    if(email.includes('teacher')) {
+      currentUser = { name: name, email: email, role: 'teacher' };
+    } else {
+      currentUser = { name: name, email: email, role: 'student' };
+    }
+    
+    currentRole = currentUser.role;
+    document.body.className = `role-${currentRole}`;
+    document.getElementById('user-display-name').textContent = currentUser.name;
+    document.getElementById('login-overlay').style.display = 'none';
+    
+    initApp();
+  }, 300);
+}
+
+function logout() {
+  currentUser = null;
+  document.getElementById('login-overlay').style.display = 'flex';
+  document.getElementById('login-email').value = '';
+}
+
+function initApp() {
+  renderSidebar();
+  goHome();
+}
+
+function renderSidebar() {
+  const sbRooms = document.getElementById('sb-rooms-container');
+  sbRooms.innerHTML = `<div class="sb-label">ห้องเรียน</div>` + 
+    Object.entries(mockData.rooms).map(([rid, r]) => `
+      <div class="sb-item" onclick="navRoom('${rid}')" id="sb-${rid}">
+        <span class="sb-icon" style="color:${r.color};">⬡</span> ${r.name}
+        <span class="sb-badge">${Object.keys(r.subjects).length} วิชา</span>
+      </div>
+    `).join('');
+}
+
+function showPage(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function setSbActive(id){
+  document.querySelectorAll('.sb-item').forEach(i=>i.classList.remove('active'));
+  if(id && document.getElementById(id)) document.getElementById(id).classList.add('active');
+}
+
+function setBc(items){
+  const bc=document.getElementById('breadcrumb');
+  bc.innerHTML=items.map((it,i)=>{
+    const isLast=i===items.length-1;
+    return (i>0?'<span class="bc-sep">›</span>':'')+(isLast?`<span class="bc-active">${it.label}</span>`:`<span class="bc-item" onclick="${it.fn}">${it.label}</span>`);
+  }).join('');
+}
+
+function goHome(){
+  curRoom=null;curSubj=null;selStu=null;
+  setSbActive(null);
+  document.getElementById('sb-subjects').innerHTML='';
+  setBc([{label:'หน้าหลัก',fn:''}]);
+  
+  // Render Home Dashboard
+  document.getElementById('home-greeting').textContent = `สวัสดี, ${currentUser.name} 👋`;
+  document.getElementById('home-subgreeting').textContent = currentRole === 'student' ? 'นักเรียน ม.4/1' : 'ระบบจัดการหลังบ้าน (ครูผู้สอน)';
+  
+  const roomKeys = Object.keys(mockData.rooms);
+  document.getElementById('home-room-count').textContent = roomKeys.length;
+  
+  let totalSubjs = 0;
+  let homeGridHTML = '';
+  
+  roomKeys.forEach(rid => {
+    const r = mockData.rooms[rid];
+    const subjsCount = Object.keys(r.subjects).length;
+    totalSubjs += subjsCount;
+    
+    homeGridHTML += `
+      <div class="room-card" onclick="navRoom('${rid}')">
+        <div class="room-icon" style="background:${r.color}22;"><i class="ti ${r.icon}" aria-hidden="true" style="color:${r.color};font-size:18px;"></i></div>
+        <div class="room-name">${r.name}</div>
+        <div class="room-sub">${r.students} คน · ${subjsCount} วิชา</div>
+      </div>
+    `;
+  });
+  
+  document.getElementById('home-subj-count').textContent = totalSubjs;
+  document.getElementById('home-room-grid').innerHTML = homeGridHTML;
+  
+  showPage('pg-home');
+}
+
+function navRoom(rid){
+  curRoom=rid;curSubj=null;selStu=null;
+  const r=mockData.rooms[rid];
+  setSbActive('sb-'+rid);
+  
+  const subjs=r.subjects;
+  document.getElementById('sb-subjects').innerHTML=`<div class="sb-label">วิชา</div>`+
+    Object.entries(subjs).map(([sid,s])=>`<div class="sb-item" id="sb-${rid}-${sid}" onclick="navSubject('${rid}','${sid}')"><i class="ti ${s.icon}" aria-hidden="true" class="sb-icon" style="font-size:14px;color:${s.color};"></i>${s.name}</div>`).join('');
+  
+  setBc([{label:'หน้าหลัก',fn:'goHome()'},{label:r.name,fn:''}]);
+  document.getElementById('room-title').textContent=r.name;
+  document.getElementById('room-sub').textContent=`${r.students} คน · ${Object.keys(r.subjects).length} วิชา`;
+  
+  const sg=document.getElementById('subject-grid');
+  sg.innerHTML=Object.entries(r.subjects).map(([sid,s])=>`
+    <div class="subj-card" onclick="navSubject('${rid}','${sid}')">
+      <div class="subj-icon" style="background:${s.color}18;"><i class="ti ${s.icon}" aria-hidden="true" style="color:${s.color};font-size:16px;"></i></div>
+      <div class="subj-name">${s.name}</div>
+      <div class="subj-sub">${s.works.length} งาน</div>
+    </div>
+  `).join('');
+  showPage('pg-room');
+}
+
+function navSubject(rid,sid){
+  curRoom=rid;curSubj=sid;selStu=null;
+  const r=mockData.rooms[rid],s=r.subjects[sid];
+  setSbActive('sb-'+rid+'-'+sid);
+  setBc([{label:'หน้าหลัก',fn:'goHome()'},{label:r.name,fn:`navRoom('${rid}')`},{label:s.name,fn:''}]);
+  
+  if(currentRole === 'student') renderStudentSubject(r,s,rid,sid);
+  else renderTeacherSubject(r,s,rid,sid);
+}
+
+// Student View Logic with Privacy Controls
+function renderStudentSubject(r,s,rid,sid){
+  const done=s.works.filter(w=>w.status==='done');
+  
+  document.getElementById('subj-hero').innerHTML=`
+    <div class="hero-color" style="background:${s.color}18;"><i class="ti ${s.icon}" aria-hidden="true" style="color:${s.color};font-size:20px;"></i></div>
+    <div><div class="hero-title">${s.name}</div><div class="hero-sub">${r.name} · ${s.works.length} งาน</div></div>
+  `;
+  
+  document.getElementById('works-list').innerHTML=s.works.map(w=>{
+    // Privacy Logic for Score
+    let scoreDisplay = '';
+    let barDisplay = '';
+    
+    if (w.score != null) {
+      if (s.displayMode === 'SHOW_SCORE') {
+        scoreDisplay = `<div class="wsc" style="color:${s.color};">${w.score}</div><div class="wmax">/ ${w.max}</div>`;
+        const pct = Math.round(w.score/w.max*100);
+        barDisplay = `<div class="brow"><div class="bwrap"><div class="bfill" style="width:${pct}%;background:${s.color};"></div></div><span class="bpct">${pct}%</span></div>`;
+      } else if (s.displayMode === 'PASS_FAIL') {
+        const isPass = (w.score / w.max) >= 0.5;
+        scoreDisplay = `<div class="wsc" style="color:${isPass ? 'var(--acc)' : 'var(--danger)'};font-size:13px;">${isPass ? 'ผ่าน' : 'ไม่ผ่าน'}</div>`;
+      } else {
+        scoreDisplay = `<div class="wsc" style="color:var(--mu);font-size:12px;">ซ่อนคะแนน</div>`;
+      }
+    } else {
+      scoreDisplay = `<div class="wsc" style="color:var(--mu);">—</div><div class="wmax">/ ${w.max}</div>`;
+    }
+
+    return `
+      <div class="wr">
+        <div class="wi"><i class="ti ${icmap[w.status]}" aria-hidden="true" style="color:${iccol[w.status]};font-size:15px;"></i></div>
+        <div class="winfo">
+          <div class="wname">${w.name}</div>
+          <div class="wdue">กำหนดส่ง ${w.due}</div>
+          ${barDisplay}
+        </div>
+        <div class="wrt">
+          ${scoreDisplay}
+          <span class="badge ${bmap[w.status].cls}">${bmap[w.status].txt}</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+  
+  // Overview without rank/average
+  document.getElementById('ov-status').textContent = done.length === s.works.length ? 'ยอดเยี่ยม' : 'ปกติ';
+  document.getElementById('ov-submits').textContent = `${done.length}/${s.works.length}`;
+  document.getElementById('ov-bars').innerHTML=`
+    <div style="margin-bottom:8px;">
+      <div style="display:flex;justify-content:space-between;margin-bottom:3px;"><span style="font-size:11px;color:var(--mu);">ส่งงาน</span><span style="font-size:11px;font-family:monospace;color:${s.color};">${done.length}/${s.works.length}</span></div>
+      <div class="bwrap" style="height:6px;"><div class="bfill" style="width:${Math.round(done.length/s.works.length*100)}%;background:${s.color};"></div></div>
+    </div>
+  `;
+  
+  showStuTab('works', document.querySelector('.pill'));
+  showPage('pg-subject-student');
+}
+
+// Teacher View Logic
+function renderTeacherSubject(r,s,rid,sid){
+  allStudents=r.teacherStudents;
+  document.getElementById('teacher-display-mode').value = s.displayMode || 'SHOW_SCORE';
+
+  document.getElementById('subj-hero-t').innerHTML=`
+    <div class="hero-color" style="background:${s.color}18;"><i class="ti ${s.icon}" aria-hidden="true" style="color:${s.color};font-size:20px;"></i></div>
+    <div><div class="hero-title">${s.name} · ${r.name}</div><div class="hero-sub">${r.students} คน</div></div>
+  `;
+  
+  document.getElementById('assign-tabs').innerHTML=s.works.map((w,i)=>`<button class="stab ${i===0?'active':''}" id="tab-w${i}" onclick="selectAssign(this, ${i})">${w.name}</button>`).join('');
+  if (s.works.length > 0) {
+    selectAssign(document.getElementById('tab-w0'), 0);
+  }
+  
+  renderStuList(allStudents,s,sid);
+  showPage('pg-subject-teacher');
+}
+
+function changeDisplayMode(mode) {
+  if(curRoom && curSubj) {
+    mockData.rooms[curRoom].subjects[curSubj].displayMode = mode;
+    // In real app, this would trigger an API call to save settings to Google Sheets
+    alert('บันทึกการตั้งค่าแล้ว: นักเรียนจะเห็นการแสดงผลแบบ ' + mode);
+  }
+}
+
+function selectAssign(btn, workIdx){
+  if(btn) {
+    document.querySelectorAll('.stab').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const r=mockData.rooms[curRoom],s=r.subjects[curSubj];
+  if(!s || !s.works[workIdx]) return;
+  const w = s.works[workIdx];
+  const total = r.students;
+  let doneCount = w.status === 'done' ? Math.floor(total * 0.9) : (w.status === 'pending' ? Math.floor(total * 0.5) : Math.floor(total * 0.2));
+  let missCount = total - doneCount;
+  
+  document.getElementById('teacher-stats').innerHTML=`
+    <div class="scard"><div class="slabel">ส่งแล้ว</div><div class="sval" style="color:var(--acc);">${doneCount}</div><div style="font-size:10px;color:var(--mu);margin-top:2px;">จาก ${total} คน</div></div>
+    <div class="scard"><div class="slabel">ยังไม่ส่ง</div><div class="sval" style="color:var(--warn);">${missCount}</div><div style="font-size:10px;color:var(--mu);margin-top:2px;">คน</div></div>
+    <div class="scard"><div class="slabel">คะแนนเต็ม</div><div class="sval" style="color:${s.color};">${w.max}</div><div style="font-size:10px;color:var(--mu);margin-top:2px;">คะแนน</div></div>
+  `;
+}
+
+function renderStuList(list,s,sid){
+  const el=document.getElementById('stu-list-t');
+  el.innerHTML=list.map(st=>{
+    const sc=st.scores[sid]||0;
+    return `<div class="stu-list-row ${selStu===st.id?'sel':''}" onclick="selectStu(${st.id})">
+      <div class="av" style="background:${st.color}22;color:${st.color};">${st.av}</div>
+      <div class="stu-name-t">${st.name}</div>
+      <div class="stu-sc" style="color:${sc>=80?'var(--acc)':sc>=60?'var(--warn)':'var(--danger)'};">${sc}</div>
+    </div>`;
+  }).join('');
+}
+
+function filterStu(q){
+  const r=mockData.rooms[curRoom],s=r.subjects[curSubj];
+  renderStuList(allStudents.filter(st=>st.name.includes(q)),s,curSubj);
+}
+
+function selectStu(id){
+  selStu=id;
+  const r=mockData.rooms[curRoom],s=r.subjects[curSubj];
+  renderStuList(allStudents,s,curSubj);
+  const st=allStudents.find(x=>x.id===id);
+  const sc=st.scores[curSubj]||0;
+  const wrows=s.works.map(w=>`
+    <div class="asr">
+      <i class="ti ${icmap[w.status]}" aria-hidden="true" style="color:${iccol[w.status]};font-size:14px;flex-shrink:0;"></i>
+      <div class="asr-name">${w.name}</div>
+      <span class="badge ${bmap[w.status].cls}">${bmap[w.status].txt}</span>
+      <div class="asr-sc" style="color:${w.score!=null?s.color:'var(--mu)'};">${w.score!=null?w.score+'/'+w.max:'—'}</div>
+    </div>
+  `).join('');
+  document.getElementById('stu-detail-panel').innerHTML=`
+    <div style="padding:14px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid var(--bd);">
+        <div class="av" style="width:40px;height:40px;border-radius:10px;background:${st.color}22;color:${st.color};font-size:15px;">${st.av}</div>
+        <div style="flex:1;"><div style="font-size:14px;font-weight:700;">${st.name}</div><div style="font-size:11px;color:var(--mu);">${mockData.rooms[curRoom].name}</div></div>
+        <div style="text-align:right;"><div style="font-size:20px;font-weight:700;font-family:monospace;color:${sc>=80?'var(--acc)':sc>=60?'var(--warn)':'var(--danger)'};">${sc}</div><div style="font-size:10px;color:var(--mu);">คะแนนรวม</div></div>
+      </div>
+      ${wrows}
+    </div>
+  `;
+}
+
+function showStuTab(tab,btn){
+  document.getElementById('stu-works').style.display=tab==='works'?'block':'none';
+  document.getElementById('stu-overview').style.display=tab==='overview'?'block':'none';
+  if(btn) {
+    document.querySelectorAll('.pill').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+}
+</script>
+</body>
+</html>
